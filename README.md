@@ -115,4 +115,4 @@ Complete example: [src/main.zig](src/main.zig).
 
 Build: `zig build`. Run the example: `zig build run`.
 
-Benchmark: `zig build bench -Doptimize=ReleaseFast`.
+Benchmark: `zig build bench -Doptimize=fast`.

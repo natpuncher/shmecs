@@ -1,9 +1,10 @@
 const std = @import("std");
+const schema = @import("schema.zig");
 const identity = @import("thing_id.zig");
 const Slot = identity.Slot;
 
 pub fn StorageLayout(comptime Entity: type) type {
-    const fields = std.meta.fields(Entity);
+    const fields = schema.structFields(Entity);
     const block_alignment = comptime init: {
         var alignment: usize = @max(@alignOf(Slot), @alignOf(u32));
 

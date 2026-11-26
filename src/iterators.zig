@@ -4,7 +4,7 @@ const ThingId = @import("thing_id.zig").ThingId;
 const Slot = @import("thing_id.zig").Slot;
 
 pub fn ThingsIterator(comptime PoolType: type, comptime Thing: type) type {
-    const fields = std.meta.fields(Thing);
+    const fields = schema.structFields(Thing);
 
     return struct {
         const This = @This();
@@ -79,7 +79,7 @@ pub fn ThingsIterator(comptime PoolType: type, comptime Thing: type) type {
 
 pub fn PartsIterator(comptime StoreType: type, comptime thing_types: anytype, comptime selection: anytype) type {
     const required = comptime schema.queryTypes(selection);
-    const selection_fields = std.meta.fields(@TypeOf(selection));
+    const selection_fields = schema.structFields(@TypeOf(selection));
     const Columns = comptime init: {
         var types: [required.len]type = undefined;
 

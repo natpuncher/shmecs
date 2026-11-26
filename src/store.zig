@@ -85,7 +85,7 @@ pub fn Store(comptime thing_types: anytype) type {
             const index = storage.indexOf(id) orelse return null;
             var thing: schema.EntityPointers(Thing) = undefined;
 
-            inline for (std.meta.fields(Thing), 0..) |field, column_index| {
+            inline for (comptime schema.structFields(Thing), 0..) |field, column_index| {
                 @field(thing, field.name) = &storage.columns[column_index][index];
             }
 

@@ -31,9 +31,7 @@ pub fn build(b: *std.Build) void {
 
     run_cmd.step.dependOn(b.getInstallStep());
 
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
 
     const benchmark = b.addExecutable(.{
         .name = "shmecs-benchmark",
@@ -47,7 +45,7 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
-    const benchmark_step = b.step("bench", "Run performance benchmarks in ReleaseFast");
+    const benchmark_step = b.step("bench", "Run performance benchmarks with -Doptimize=fast");
     const benchmark_cmd = b.addRunArtifact(benchmark);
     benchmark_step.dependOn(&benchmark_cmd.step);
 

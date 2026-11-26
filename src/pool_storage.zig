@@ -10,7 +10,7 @@ const invalid_index = identity.invalid_index;
 pub fn PoolStorage(comptime Entity: type) type {
     comptime schema.validateEntity(Entity);
 
-    const fields = std.meta.fields(Entity);
+    const fields = schema.structFields(Entity);
     const Columns = schema.Columns(Entity);
     const Layout = StorageLayout(Entity);
     const block_alignment = Layout.memory_alignment;

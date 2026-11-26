@@ -33,9 +33,9 @@ fn entityTypes(comptime count: usize) [count]type {
 }
 
 pub fn main(init: std.process.Init) !void {
-    if (builtin.mode != .ReleaseFast) return error.UseReleaseFast;
+    if (builtin.mode != .fast) return error.UseFastOptimize;
 
-    std.debug.print("Zig {s}, {s}, ReleaseFast; {d} entities, {d} frames, median of {d}\n", .{
+    std.debug.print("Zig {s}, {s}, fast; {d} entities, {d} frames, median of {d}\n", .{
         builtin.zig_version_string, @tagName(builtin.cpu.arch), entity_count, frame_count, sample_count,
     });
     std.debug.print("Entity components: {d} bytes; ID: {d}\n", .{

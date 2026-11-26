@@ -1,5 +1,23 @@
 const std = @import("std");
 
+pub const Field = struct {
+    name: [:0]const u8,
+    type: type,
+    is_comptime: bool,
+};
+
+pub fn structFields(comptime T: type) []const Field {
+    return comptime collect: {
+        const info = @typeInfo(T).@"struct";
+        var result: [info.field_names.len]Field = undefined;
+        for (info.field_names, info.field_types, info.field_attrs, 0..) |name, field_type, attributes, index| {
+            result[index] = .{ .name = name, .type = field_type, .is_comptime = attributes.@"comptime" };
+        }
+        const collected = result;
+        break :collect &collected;
+    };
+}
+
 pub fn validateEntity(comptime Entity: type) void {
     const info = @typeInfo(Entity);
 
@@ -7,7 +25,7 @@ pub fn validateEntity(comptime Entity: type) void {
         @compileError("An entity must be a named-field struct");
     }
 
-    const fields = std.meta.fields(Entity);
+    const fields = structFields(Entity);
 
     for (fields, 0..) |field, index| {
         if (field.is_comptime)
@@ -21,7 +39,7 @@ pub fn validateEntity(comptime Entity: type) void {
 }
 
 pub fn fieldIndex(comptime Entity: type, comptime Component: type) usize {
-    for (std.meta.fields(Entity), 0..) |field, index| {
+    for (structFields(Entity), 0..) |field, index| {
         if (field.type == Component) return index;
     }
 
@@ -32,7 +50,7 @@ pub fn matches(comptime Entity: type, comptime components: anytype) bool {
     for (components) |Component| {
         var found = false;
 
-        for (std.meta.fields(Entity)) |field| {
+        for (structFields(Entity)) |field| {
             if (field.type == Component) found = true;
         }
 
@@ -43,7 +61,7 @@ pub fn matches(comptime Entity: type, comptime components: anytype) bool {
 }
 
 pub fn Columns(comptime Entity: type) type {
-    const fields = std.meta.fields(Entity);
+    const fields = structFields(Entity);
     var types: [fields.len]type = undefined;
 
     for (fields, 0..) |field, index| types[index] = []field.type;
@@ -72,13 +90,13 @@ pub fn typeIndex(comptime types: anytype, comptime T: type) usize {
     @compileError("Type is not registered: " ++ @typeName(T));
 }
 
-pub fn queryTypes(comptime components: anytype) [std.meta.fields(@TypeOf(components)).len]type {
+pub fn queryTypes(comptime components: anytype) [structFields(@TypeOf(components)).len]type {
     const info = @typeInfo(@TypeOf(components));
 
     if (info != .@"struct" or info.@"struct".is_tuple)
         @compileError("A query must name its components: .{ .health = Health }");
 
-    const fields = std.meta.fields(@TypeOf(components));
+    const fields = structFields(@TypeOf(components));
     var types: [fields.len]type = undefined;
 
     for (fields, 0..) |field, index| {
@@ -93,7 +111,7 @@ pub fn queryTypes(comptime components: anytype) [std.meta.fields(@TypeOf(compone
 
 pub fn ComponentPointers(comptime components: anytype) type {
     const component_types = queryTypes(components);
-    const fields = std.meta.fields(@TypeOf(components));
+    const fields = structFields(@TypeOf(components));
 
     return FieldPointers(fields, &component_types);
 }
@@ -101,7 +119,7 @@ pub fn ComponentPointers(comptime components: anytype) type {
 pub fn EntityPointers(comptime Entity: type) type {
     validateEntity(Entity);
 
-    const fields = std.meta.fields(Entity);
+    const fields = structFields(Entity);
     var component_types: [fields.len]type = undefined;
 
     for (fields, 0..) |field, index| component_types[index] = field.type;
@@ -109,10 +127,10 @@ pub fn EntityPointers(comptime Entity: type) type {
     return FieldPointers(fields, &component_types);
 }
 
-fn FieldPointers(comptime fields: []const std.builtin.Type.StructField, comptime component_types: []const type) type {
+fn FieldPointers(comptime fields: []const Field, comptime component_types: []const type) type {
     var names: [fields.len][]const u8 = undefined;
     var types: [fields.len]type = undefined;
-    const attributes: [fields.len]std.builtin.Type.StructField.Attributes = @splat(.{});
+    const attributes: [fields.len]std.builtin.Type.Struct.FieldAttributes = @splat(.{});
 
     for (fields, 0..) |field, index| {
         names[index] = field.name;
